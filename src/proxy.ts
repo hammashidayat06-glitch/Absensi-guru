@@ -2,7 +2,19 @@ import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 
 const SESSION_COOKIE_NAME = "absensi_session";
-const PROTECTED_PREFIXES = ["/dashboard", "/change-password", "/forbidden"];
+const PROTECTED_PREFIXES = [
+  "/dashboard",
+  "/change-password",
+  "/forbidden",
+  "/pengaturan",
+  "/master",
+  "/kartu-qr",
+  "/absen-guru",
+  "/absen-kelas",
+  "/scan-qr",
+  "/notifikasi-wa",
+  "/laporan",
+];
 
 export function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
@@ -24,5 +36,17 @@ export function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/dashboard/:path*", "/change-password/:path*", "/forbidden/:path*"],
+  matcher: [
+    "/dashboard/:path*",
+    "/change-password/:path*",
+    "/forbidden/:path*",
+    "/pengaturan/:path*",
+    "/master/:path*",
+    "/kartu-qr/:path*",
+    "/absen-guru/:path*",
+    "/absen-kelas/:path*",
+    "/scan-qr/:path*",
+    "/notifikasi-wa/:path*",
+    "/laporan/:path*",
+  ],
 };

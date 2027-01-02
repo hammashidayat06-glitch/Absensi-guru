@@ -16,18 +16,25 @@ describe("rbac helpers", () => {
     expect(navIds).toContain("dashboard");
     expect(navIds).toContain("absen-guru");
     expect(navIds).toContain("absen-kelas");
+    expect(navIds).toContain("kartu-qr");
+    expect(navIds).toContain("laporan");
     expect(navIds).toContain("change-password");
-    expect(navIds).not.toContain("master-data");
+    expect(navIds).not.toContain("master-guru");
+    expect(navIds).not.toContain("master-siswa");
     expect(navIds).not.toContain("scan-qr");
+    expect(navIds).not.toContain("notifikasi-wa");
     expect(navIds).not.toContain("pengaturan");
   });
 
-  it("gives admin access to management modules", () => {
+  it("gives admin access to management and monitoring modules", () => {
     const navIds = getNavItemsForRoles(["ADMIN"]).map((i) => i.id);
-    expect(navIds).toContain("master-data");
+    expect(navIds).toContain("master-guru");
+    expect(navIds).toContain("master-kelas");
+    expect(navIds).toContain("master-siswa");
     expect(navIds).toContain("pengaturan");
+    expect(navIds).toContain("notifikasi-wa");
     expect(navIds).toContain("laporan");
     expect(navIds).toContain("scan-qr");
-    expect(navIds).not.toContain("absen-guru");
+    expect(navIds).toContain("absen-guru");
   });
 });

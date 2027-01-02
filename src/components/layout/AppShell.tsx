@@ -9,13 +9,17 @@ import {
   Clock,
   Database,
   GraduationCap,
+  IdCard,
   KeyRound,
   LayoutDashboard,
   Loader2,
   LogOut,
   Menu,
+  MessageCircle,
   QrCode,
+  School,
   Settings,
+  Users,
   X,
 } from "lucide-react";
 import {
@@ -35,8 +39,14 @@ function NavIcon({ name, className }: { name: NavModuleItem["icon"]; className?:
   switch (name) {
     case "layout-dashboard":
       return <LayoutDashboard className={className} />;
+    case "users":
+      return <Users className={className} />;
+    case "school":
+      return <School className={className} />;
     case "database":
       return <Database className={className} />;
+    case "id-card":
+      return <IdCard className={className} />;
     case "settings":
       return <Settings className={className} />;
     case "clock":
@@ -45,6 +55,8 @@ function NavIcon({ name, className }: { name: NavModuleItem["icon"]; className?:
       return <ClipboardCheck className={className} />;
     case "qr-code":
       return <QrCode className={className} />;
+    case "message-circle":
+      return <MessageCircle className={className} />;
     case "bar-chart":
       return <BarChart3 className={className} />;
     case "key-round":
@@ -86,27 +98,8 @@ export function AppShell({ user, navItems, children }: AppShellProps) {
       <nav className="flex-1 space-y-1 overflow-y-auto px-3 py-4">
         {navItems.map((item) => {
           const isActive =
-            !item.comingSoon &&
-            (pathname === item.href ||
-              (item.href !== "/dashboard" && pathname.startsWith(item.href)));
-
-          if (item.comingSoon) {
-            return (
-              <div
-                key={item.id}
-                className="flex items-center justify-between gap-2 rounded-lg px-3 py-2 text-sm text-slate-400"
-                title="Akan tersedia pada tahap pengerjaan berikutnya"
-              >
-                <span className="flex min-w-0 items-center gap-2.5">
-                  <NavIcon name={item.icon} className="h-4 w-4 shrink-0" />
-                  <span className="truncate">{item.label}</span>
-                </span>
-                <span className="shrink-0 rounded bg-slate-100 px-1.5 py-0.5 text-[10px] font-medium text-slate-500">
-                  Segera
-                </span>
-              </div>
-            );
-          }
+            pathname === item.href ||
+            (item.href !== "/dashboard" && pathname.startsWith(`${item.href}`));
 
           return (
             <Link
@@ -164,12 +157,12 @@ export function AppShell({ user, navItems, children }: AppShellProps) {
   return (
     <div className="min-h-screen bg-slate-50 lg:flex">
       {/* Desktop Sidebar */}
-      <aside className="hidden w-64 shrink-0 border-r border-slate-200 bg-white lg:block lg:min-h-screen">
+      <aside className="hidden w-64 shrink-0 border-r border-slate-200 bg-white print:hidden lg:block lg:min-h-screen">
         <div className="sticky top-0 h-screen">{sidebarContent}</div>
       </aside>
 
       {/* Mobile Header */}
-      <header className="sticky top-0 z-30 flex items-center justify-between border-b border-slate-200 bg-white px-4 py-3 lg:hidden">
+      <header className="sticky top-0 z-30 flex items-center justify-between border-b border-slate-200 bg-white px-4 py-3 print:hidden lg:hidden">
         <div className="flex items-center gap-2.5">
           <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-emerald-600 text-white">
             <GraduationCap className="h-4 w-4" />
@@ -191,7 +184,7 @@ export function AppShell({ user, navItems, children }: AppShellProps) {
 
       {/* Mobile Drawer */}
       {mobileMenuOpen && (
-        <div className="fixed inset-0 z-50 lg:hidden">
+        <div className="fixed inset-0 z-50 print:hidden lg:hidden">
           <div
             className="fixed inset-0 bg-slate-900/40"
             onClick={() => setMobileMenuOpen(false)}
@@ -213,7 +206,7 @@ export function AppShell({ user, navItems, children }: AppShellProps) {
 
       {/* Main Content */}
       <main className="min-w-0 flex-1">
-        <div className="mx-auto max-w-5xl px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
+        <div className="mx-auto max-w-6xl px-4 py-6 print:max-w-none print:p-0 sm:px-6 lg:px-8 lg:py-8">
           {children}
         </div>
       </main>

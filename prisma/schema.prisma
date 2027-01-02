@@ -15,6 +15,38 @@ enum Role {
   KEPALA_SEKOLAH
 }
 
+enum TeacherAttendanceStatus {
+  HADIR
+  TERLAMBAT
+  IZIN
+  SAKIT
+}
+
+enum StudentAttendanceStatus {
+  HADIR
+  TERLAMBAT
+  IZIN
+  SAKIT
+  ALPA
+}
+
+enum StudentAttendanceSource {
+  MANUAL
+  QR
+}
+
+enum WhatsAppStatus {
+  PENDING
+  SENT
+  FAILED
+  SKIPPED
+}
+
+enum AttendanceEntityType {
+  TEACHER
+  STUDENT
+}
+
 model User {
   id                 String    @id @default(cuid())
   username           String    @unique
@@ -28,8 +60,13 @@ model User {
   createdAt          DateTime  @default(now())
   updatedAt          DateTime  @updatedAt
 
-  roles    UserRole[]
-  sessions Session[]
+  roles              UserRole[]
+  sessions           Session[]
+  homeroomClasses    Classroom[]         @relation("HomeroomTeacher")
+  teacherAttendances TeacherAttendance[]
+  recordedAttendances StudentAttendance[] @relation("RecordedBy")
+  auditLogs          AttendanceAuditLog[] @relation("AuditChangedBy")
+  updatedSettings    SchoolSettings[]    @relation("SettingsUpdatedBy")
 
   @@index([isActive])
 }
@@ -59,4 +96,142 @@ model Session {
 
   @@index([userId])
   @@index([expiresAt])
+}
+
+model SchoolSettings {
+  id                String   @id @default("default")
+  schoolName        String   @default("SMA Negeri 1 Contoh")
+  checkInTime       String   @default("07:00")
+  lateThresholdTime String   @default("07:15")
+  checkOutTime      String   @default("15:00")
+  updatedById       String?
+  updatedAt         DateTime @updatedAt
+
+  updatedBy User? @relation("SettingsUpdatedBy", fields: [updatedById], references: [id], onDelete: SetNull)
+}
+
+model Holiday {
+  id        String   @id @default(cuid())
+  date      String   @unique // YYYY-MM-DD
+  name      String
+  createdAt DateTime @default(now())
+}
+
+model Classroom {
+  id                String   @id @default(cuid())
+  name              String   @unique
+  gradeLevel        String
+  homeroomTeacherId String?
+  isActive          Boolean  @default(true)
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+
+  homeroomTeacher    User?               @relation("HomeroomTeacher", fields: [homeroomTeacherId], references: [id], onDelete: SetNull)
+  students           Student[]
+  studentAttendances StudentAttendance[]
+
+  @@index([isActive])
+  @@index([homeroomTeacherId])
+}
+
+model Student {
+  id            String   @id @default(cuid())
+  nis           String   @unique
+  fullName      String
+  classroomId   String
+  qrToken       String   @unique
+  parentName    String?
+  parentPhone   String?
+  parentConsent Boolean  @default(false)
+  isActive      Boolean  @default(true)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  classroom          Classroom           @relation(fields: [classroomId], references: [id], onDelete: Restrict)
+  studentAttendances StudentAttendance[]
+  whatsappLogs       WhatsAppLog[]
+
+  @@index([classroomId])
+  @@index([isActive])
+}
+
+model TeacherAttendance {
+  id         String                  @id @default(cuid())
+  userId     String
+  date       String                  // YYYY-MM-DD in school timezone
+  status     TeacherAttendanceStatus
+  checkInAt  DateTime?
+  checkOutAt DateTime?
+  note       String?
+  createdAt  DateTime                @default(now())
+  updatedAt  DateTime                @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, date])
+  @@index([date])
+  @@index([status])
+}
+
+model StudentAttendance {
+  id           String                  @id @default(cuid())
+  studentId    String
+  classroomId  String
+  date         String                  // YYYY-MM-DD in school timezone
+  status       StudentAttendanceStatus
+  checkInAt    DateTime?
+  source       StudentAttendanceSource @default(MANUAL)
+  recordedById String?
+  note         String?
+  createdAt    DateTime                @default(now())
+  updatedAt    DateTime                @updatedAt
+
+  student      Student       @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  classroom    Classroom     @relation(fields: [classroomId], references: [id], onDelete: Restrict)
+  recordedBy   User?         @relation("RecordedBy", fields: [recordedById], references: [id], onDelete: SetNull)
+  whatsappLogs WhatsAppLog[]
+
+  @@unique([studentId, date])
+  @@index([date, classroomId])
+  @@index([status])
+}
+
+model WhatsAppLog {
+  id                  String         @id @default(cuid())
+  studentAttendanceId String
+  studentId           String
+  recipientPhone      String
+  message             String
+  status              WhatsAppStatus @default(PENDING)
+  provider            String
+  errorMessage        String?
+  attempts            Int            @default(1)
+  lastAttemptAt       DateTime       @default(now())
+  sentAt              DateTime?
+  createdAt           DateTime       @default(now())
+  updatedAt           DateTime       @updatedAt
+
+  studentAttendance StudentAttendance @relation(fields: [studentAttendanceId], references: [id], onDelete: Cascade)
+  student           Student           @relation(fields: [studentId], references: [id], onDelete: Cascade)
+
+  @@index([status])
+  @@index([studentAttendanceId])
+  @@index([createdAt])
+}
+
+model AttendanceAuditLog {
+  id           String               @id @default(cuid())
+  entityType   AttendanceEntityType
+  entityId     String
+  action       String               // CREATE | UPDATE | CORRECT
+  previousData Json?
+  newData      Json
+  reason       String?
+  changedById  String?
+  changedAt    DateTime             @default(now())
+
+  changedBy User? @relation("AuditChangedBy", fields: [changedById], references: [id], onDelete: SetNull)
+
+  @@index([entityType, entityId])
+  @@index([changedAt])
 }

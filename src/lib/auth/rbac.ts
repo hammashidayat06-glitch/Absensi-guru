@@ -39,11 +39,15 @@ export interface NavModuleItem {
   href: string;
   icon:
     | "layout-dashboard"
+    | "users"
+    | "school"
     | "database"
+    | "id-card"
     | "settings"
     | "clock"
     | "clipboard-check"
     | "qr-code"
+    | "message-circle"
     | "bar-chart"
     | "key-round";
   allowedRoles: UserRole[] | "ALL";
@@ -54,64 +58,90 @@ export const NAV_MODULES: readonly NavModuleItem[] = [
   {
     id: "dashboard",
     label: "Beranda",
-    description: "Ringkasan akun dan akses cepat sesuai peran Anda.",
+    description: "Ringkasan kehadiran hari ini dan akses cepat sesuai peran Anda.",
     href: "/dashboard",
     icon: "layout-dashboard",
     allowedRoles: "ALL",
   },
   {
-    id: "master-data",
-    label: "Data Master",
-    description: "Kelola guru, siswa, kelas, kartu QR, dan impor Excel.",
-    href: "/dashboard#master-data",
-    icon: "database",
-    allowedRoles: ["ADMIN"],
-    comingSoon: true,
-  },
-  {
     id: "absen-guru",
     label: "Absen Guru",
     description: "Absen masuk, pulang, serta pengajuan izin atau sakit.",
-    href: "/dashboard#absen-guru",
+    href: "/absen-guru",
     icon: "clock",
-    allowedRoles: ["GURU"],
-    comingSoon: true,
+    allowedRoles: ["GURU", "ADMIN"],
   },
   {
     id: "absen-kelas",
     label: "Absen Kelas",
     description: "Lihat dan koreksi kehadiran siswa di kelas Anda.",
-    href: "/dashboard#absen-kelas",
+    href: "/absen-kelas",
     icon: "clipboard-check",
     allowedRoles: ["WALI_KELAS", "ADMIN"],
-    comingSoon: true,
   },
   {
     id: "scan-qr",
     label: "Scan Kartu QR",
     description: "Pindai kartu QR siswa di gerbang sekolah.",
-    href: "/dashboard#scan-qr",
+    href: "/scan-qr",
     icon: "qr-code",
     allowedRoles: ["PETUGAS_PIKET", "ADMIN"],
-    comingSoon: true,
+  },
+  {
+    id: "master-guru",
+    label: "Data Guru & Akun",
+    description: "Tambah, ubah, dan nonaktifkan akun guru/staf multi-role.",
+    href: "/master/guru",
+    icon: "users",
+    allowedRoles: ["ADMIN"],
+  },
+  {
+    id: "master-kelas",
+    label: "Data Kelas",
+    description: "Kelola daftar kelas dan penunjukan wali kelas.",
+    href: "/master/kelas",
+    icon: "school",
+    allowedRoles: ["ADMIN"],
+  },
+  {
+    id: "master-siswa",
+    label: "Data Siswa",
+    description: "Kelola siswa, nomor WA orang tua, dan impor Excel.",
+    href: "/master/siswa",
+    icon: "database",
+    allowedRoles: ["ADMIN"],
+  },
+  {
+    id: "kartu-qr",
+    label: "Kartu QR Siswa",
+    description: "Buat dan cetak kartu QR unik tiap siswa.",
+    href: "/kartu-qr",
+    icon: "id-card",
+    allowedRoles: ["ADMIN", "WALI_KELAS"],
+  },
+  {
+    id: "notifikasi-wa",
+    label: "Notifikasi WA",
+    description: "Pantau status pengiriman WhatsApp dan kirim ulang yang gagal.",
+    href: "/notifikasi-wa",
+    icon: "message-circle",
+    allowedRoles: ["ADMIN"],
   },
   {
     id: "laporan",
-    label: "Ringkasan & Laporan",
-    description: "Rekap harian dan bulanan per kelas atau guru, unduh Excel.",
-    href: "/dashboard#laporan",
+    label: "Rekap & Laporan",
+    description: "Rekap harian/bulanan per kelas atau guru dan unduh Excel.",
+    href: "/laporan",
     icon: "bar-chart",
-    allowedRoles: ["ADMIN", "KEPALA_SEKOLAH"],
-    comingSoon: true,
+    allowedRoles: ["ADMIN", "KEPALA_SEKOLAH", "WALI_KELAS"],
   },
   {
     id: "pengaturan",
     label: "Pengaturan",
-    description: "Jam masuk, batas terlambat, jam pulang, hari libur, dan notifikasi WA.",
-    href: "/dashboard#pengaturan",
+    description: "Jam masuk, batas terlambat, jam pulang, dan hari libur.",
+    href: "/pengaturan",
     icon: "settings",
     allowedRoles: ["ADMIN"],
-    comingSoon: true,
   },
   {
     id: "change-password",
